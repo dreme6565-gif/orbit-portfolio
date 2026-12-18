@@ -200,19 +200,29 @@ function reveal(rect,back=false){
   return viewer.animate([{clipPath:area,opacity:.65},{clipPath:'inset(0 round 0px)',opacity:1}],
     {duration:back?330:540,easing:'cubic-bezier(.27,.75,.22,1)',direction:back?'reverse':'normal'})
 }
-let closeAnimation=null
+let closeAnimation=null, viewerHistoryLength=0
 function showViewer(push=true){
   const item=stops[current]
   if(item.kind!=='work'||viewer.open)return
   const rect=sections[current].querySelector('.preview').getBoundingClientRect()
   if(push)history.pushState({viewer:true},'',address(true))
+  viewerHistoryLength=history.length
   $('#viewerTitle').textContent=item.name+' · Демо'
   $('#external').href=siteURL(item)
   device(innerWidth<=760)
   const frame=document.createElement('iframe')
+  const status=$('#loadStatus')
+  status.hidden=false
+  status.textContent='Загружаю сайт…'
+  const delay=setTimeout(()=>{
+    if(frame.isConnected&&!frame.classList.contains('loaded'))status.textContent='Сайт загружается дольше обычного'
+  },9500)
   frame.title='Демо — '+item.name
   frame.setAttribute('sandbox','allow-scripts allow-same-origin allow-popups allow-popups-to-escape-sandbox')
   frame.addEventListener('load',()=>{
+    clearTimeout(delay)
+    if(!frame.isConnected)return
+    status.hidden=true
     frame.classList.add('loaded')
     try{
       frame.contentWindow.addEventListener('keydown',e=>{if(e.key==='Escape')closeViewer()})
@@ -237,8 +247,14 @@ function hideViewer(animate=true){
 }
 function closeViewer(){
   if(closeAnimation)return
-  if(history.state?.viewer)history.back()
-  else{remember();hideViewer()}
+  // Embedded sites can add their own anchor or page visits to the joint history.
+  // The close button must always dismiss the frame, even after those visits.
+  const canPop=history.state?.viewer&&history.length===viewerHistoryLength
+  hideViewer()
+  if(canPop){
+    history.back()
+    setTimeout(()=>{if(!viewer.open&&location.hash.endsWith('/view'))remember()},550)
+  }else remember()
 }
 viewer.addEventListener('cancel',e=>{e.preventDefault();closeViewer()})
 modal.addEventListener('click',e=>{
@@ -247,6 +263,7 @@ modal.addEventListener('click',e=>{
   if(e.clientX<left||e.clientX>right||e.clientY<top||e.clientY>bottom)modal.close()
 })
 window.addEventListener('popstate',()=>{
+  if(closeAnimation&&location.hash===address())return
   if(viewer.open&&location.hash===address())hideViewer()
   else restore()
 })

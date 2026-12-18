@@ -128,6 +128,9 @@ dialog::backdrop{background:#010309af;backdrop-filter:blur(9px);-webkit-backdrop
 #viewer.mobile #screen{width:min(390px,100%);height:min(844px,96%);border-radius:20px}
 #screen iframe,#embed,#loading{position:absolute;inset:0;border:none;width:100%;height:100%;display:block}
 #loading{object-fit:cover;object-position:top}
+#loadStatus{position:absolute;bottom:28px;left:50%;transform:translateX(-50%);white-space:nowrap;font-size:14px;padding:12px 20px;background:#070a15ee;border:var(--line);border-radius:24px;pointer-events:none}
+#loadStatus:before{content:'';display:inline-block;width:7px;height:7px;margin:0 10px 1px 0;background:#b8deff;box-shadow:0 0 11px #8db4ff;border-radius:50%;animation:pulse 1.2s ease-in-out infinite alternate}
+@keyframes pulse{from{opacity:.35}to{opacity:1}}
 #screen iframe{opacity:0;transition:opacity .32s;background:white}
 #screen iframe.loaded{opacity:1}
 @media(hover:hover){
