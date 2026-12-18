@@ -194,7 +194,7 @@ export function createSpace(canvas,sky,invalidate) {
     const isHome=kind==='home',isWork=kind==='work'
     const r=small?Math.min(W*(isHome?.358:.405),H*(isHome?.176:.205)):Math.min(W*(isHome?.208:.217),H*(isHome?.342:.374))
     const x=W*(small?(isHome?.56:.59):(isHome?.761:isWork?.785:.768))
-    const y=H*(small?(isHome?.666:isWork?.69:.70):(isWork?.492:.503))
+    const y=H*(small?(isHome?.72:isWork?.69:.70):(isWork?.492:.503))
     const tilt=(isHome?-.414:-.45+.13*sin(id*2.7))+.022*sin(time*.27)
     return {r,x,y,tilt}
   }
