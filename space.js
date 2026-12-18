@@ -7,6 +7,11 @@ const mix=(a,b,t)=>a.map((n,i)=>Math.round(lerp(n,b[i],t)))
 const rgba=(c,a)=>'rgba('+c+','+a+')'
 const colors={ice:[64,136,255],pearl:[247,138,178],ember:[255,112,54],sea:[62,218,191],moon:[140,175,234],sand:[234,170,94],iris:[163,128,255],rose:[253,173,149]}
 const texture={sand:'moon',iris:'pearl',rose:'pearl'}
+const miniatures={
+  ice:'./assets/space/ice-mini.webp', moon:'./assets/space/moon-mini.webp',
+  pearl:'./assets/space/pearl-mini.webp', ember:'./assets/space/ember-mini.webp',
+  sea:'./assets/space/sea-mini.webp'
+}
 function sprite(color,stops) {
   const img=document.createElement('canvas')
   img.width=img.height=256
@@ -28,7 +33,7 @@ function seeded(seed) {
 
 export function createSpace(canvas,sky,invalidate) {
   const ctx=canvas.getContext('2d'), random=seeded(1914)
-  const worlds={}
+  const worlds={},requested=new Set()
   let W,H,small,px=0,py=0,time=0,backdrop='',lastSky='',lastTravel=0,direction=1
   const stars=Array.from({length:1350},()=>({
     x:random()*2-1,y:random()*2-1,z:random(),size:.25+random()**5*1.1,a:random(),phase:random()*tau
@@ -40,9 +45,15 @@ export function createSpace(canvas,sky,invalidate) {
     const a=lerp(.75,tau-.75,random()), r=11+random()*3
     mark.push([(n-.5)*17+r*cos(a),r*sin(a),random(),random()*tau])
   }
-  for(const name of ['ice','moon','pearl','ember','sea']) {
+  function load(name,src,priority='auto') {
+    if(requested.has(src))return
+    requested.add(src)
     const img=new Image()
+    img.decoding='async'
+    img.fetchPriority=priority
+    img.onerror=()=>requested.delete(src)
     img.onload=()=>{
+      if(worlds[name]?.width>=img.naturalWidth)return
       // Bake the edge once. The night side occludes the stars.
       const surface=document.createElement('canvas')
       const w=surface.width=surface.height=img.naturalWidth, c=surface.getContext('2d')
@@ -66,7 +77,18 @@ export function createSpace(canvas,sky,invalidate) {
       }
       invalidate()
     }
-    img.src='./assets/space/'+name+'.webp'
+    img.src=src
+  }
+  function thumbnail(world){
+    return miniatures[texture[world]||world]
+  }
+  function prepare(world,priority='high'){
+    const name=texture[world]||world
+    if(!name)return
+    if(!worlds[name])load(name,miniatures[name])
+    const file=name==='ice'&&W<=760?'ice-small':name
+    if(!worlds[name]||worlds[name].width<(file==='ice-small'?680:name==='ice'?1120:592))
+      load(name,'./assets/space/'+file+'.webp',priority)
   }
   function resize(){
     W=canvas.clientWidth; H=canvas.clientHeight
@@ -269,5 +291,6 @@ export function createSpace(canvas,sky,invalidate) {
     }
   }
   resize()
-  return {draw,resize}
+  load('moon',miniatures.moon)
+  return {draw,resize,prepare,thumbnail}
 }

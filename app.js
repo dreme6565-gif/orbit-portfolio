@@ -39,7 +39,7 @@ function section(item,index){
     const size=item.name.length>20?'xlong':item.name.length>12?'long':''
     node.innerHTML=copy(label(pad(index)+' / '+pad(stops.length-3)+' &nbsp;·&nbsp; '+item.field+' &nbsp;·&nbsp; Демо')+'<h2 class="'+size+'">'+item.name+'</h2><p>'+item.copy+'</p>',
       '<button class="pill primary" data-action="view">Смотреть сайт'+icon('exit','diagonal')+'</button><button class="text-action" data-action="fields">'+(group?fields[group]:'Сменить сферу')+icon('down')+'</button>')+
-      '<button class="preview" data-action="view" aria-label="Открыть демо «'+item.name+'»"><img src="./assets/work/'+item.slug+'.webp" width="1440" height="900" alt="Демонстрационный сайт — '+item.name+'" draggable="false"><b>'+icon('exit')+'</b></button>'
+      '<button class="preview" data-action="view" aria-label="Открыть демо «'+item.name+'»"><img decoding="async" width="1440" height="900" alt="Демонстрационный сайт — '+item.name+'" draggable="false"><b>'+icon('exit')+'</b></button>'
   }
   node.inert=true
   return node
@@ -52,8 +52,19 @@ function build(n){
   route.innerHTML=stops.map((s,i)=>'<button data-index="'+i+'" aria-label="'+s.name+'"><span>'+s.name+'</span></button>').join('')
   dirty=true
 }
+// Start the destination download at the beginning of a gesture, before the flight.
+function prepare(index,priority='high'){
+  const stop=stops[index]
+  if(!stop)return
+  universe.prepare(stop.world,priority)
+  if(stop.kind!=='work')return
+  const image=sections[index].querySelector('.preview img')
+  image.fetchPriority=priority
+  if(!image.hasAttribute('src'))image.src='./assets/work/'+stop.slug+'.webp'
+}
 function active(index){
   current=index
+  prepare(index)
   const stop=stops[index],kind=stop.kind
   for(const el of all('nav button')){
     const yes=el.dataset.go===kind||(el.dataset.action==='catalog'&&kind==='work')
@@ -129,6 +140,7 @@ function updateSections(){
     const a=1-ease(clamp((Math.abs(d)-.035)/.39))
     const visible=a>.001
     if(!visible){
+      if(node.hidden)continue
       node.classList.remove('live')
       node.hidden=true
       node.inert=true
@@ -145,7 +157,8 @@ function updateSections(){
 }
 function paint(now){
   const paused=isOpen()||document.hidden
-  if(!dirty&&(paused||reduces.matches||now-lastPaint<1000/(flight||drag?100:60)-1)){
+  const moving=flight||drag||Math.abs(tx-mx)+Math.abs(ty-my)>.01
+  if(!dirty&&(paused||reduces.matches||now-lastPaint<1000/(moving?60:30)-1)){
     requestAnimationFrame(paint);return
   }
   const elapsed=Math.max(1,now-lastPaint),prev=pos
@@ -172,7 +185,7 @@ function offer(mode,title,html){
 function fieldMenu(){
   const choices=fields.map((f,n)=>{
     const rows=subset(n)
-    const mark=n?'<img alt="" src="./assets/space/'+(rows[0].world==='sand'?'moon':rows[0].world)+'.webp">':icon('grid')
+    const mark=n?'<img alt="" src="'+universe.thumbnail(rows[0].world)+'">':icon('grid')
     return '<button class="list-item" data-group="'+n+'" aria-pressed="'+(n===group)+'">'+mark+f+'<small>'+pad(rows.length)+'</small>'+icon('arrow')+'</button>'
   })
   offer('fields','Выберите сферу',choices.join(''))
@@ -180,7 +193,7 @@ function fieldMenu(){
 function catalog(n){
   panelFilter=n
   const tabs=fields.map((field,i)=>'<button data-filter="'+i+'" aria-pressed="'+(n===i)+'">'+field+'</button>').join('')
-  const cards=subset(n).map((p,i)=>'<button class="card" data-pick="'+(i+1)+'"><img alt="" src="./assets/work/'+p.slug+'.webp"><span>'+p.name+'</span><small>'+p.field+' · Демо</small></button>').join('')
+  const cards=subset(n).map((p,i)=>'<button class="card" data-pick="'+(i+1)+'"><img loading="lazy" decoding="async" width="1440" height="900" alt="" src="./assets/work/'+p.slug+'.webp"><span>'+p.name+'</span><small>'+p.field+' · Демо</small></button>').join('')
   offer('catalog','Работы','<div class="filters">'+tabs+'</div><div class="cards">'+cards+'</div>')
 }
 function menu(){
@@ -219,17 +232,33 @@ function showViewer(push=true){
   },9500)
   frame.title='Демо — '+item.name
   frame.setAttribute('sandbox','allow-scripts allow-same-origin allow-popups allow-popups-to-escape-sandbox')
-  frame.addEventListener('load',()=>{
+  function showContent(){
     clearTimeout(delay)
     if(!frame.isConnected)return
     status.hidden=true
     frame.classList.add('loaded')
+  }
+  frame.addEventListener('load',()=>{
+    showContent()
     try{
       frame.contentWindow.addEventListener('keydown',e=>{if(e.key==='Escape')closeViewer()})
     }catch{ /* Different hosts keep their frame isolated. */ }
   })
   frame.src=siteURL(item)
   $('#embed').replaceChildren(frame)
+  // On Pages both sites share an origin. Show the document as soon as it can
+  // be read, even if below-the-fold media is still loading. Other hosts use load.
+  if(new URL(frame.src).origin===location.origin){
+    const revealReadyPage=()=>{
+      if(!frame.isConnected||frame.classList.contains('loaded'))return
+      const doc=frame.contentDocument
+      if(!doc)return
+      if(doc.URL!=='about:blank'&&doc.readyState!=='loading'&&doc.body?.childElementCount){
+        requestAnimationFrame(showContent)
+      }else setTimeout(revealReadyPage,80)
+    }
+    setTimeout(revealReadyPage,80)
+  }
   viewer.showModal()
   reveal(rect)
   if(enabled)audio.out.gain.setTargetAtTime(.006,audio.ctx.currentTime,.25)
@@ -351,15 +380,34 @@ window.addEventListener('pointermove',e=>{
   }
 })
 const stage=$('#stage')
+stage.addEventListener('pointerover',e=>{
+  if(e.pointerType!=='mouse'||isOpen()||flight||navigator.connection?.saveData)return
+  const action=e.target.closest('button[data-step],button[data-index]')
+  if(!action||action.contains(e.relatedTarget))return
+  const d=action.dataset
+  prepare(d.index!==undefined?+d.index:current+Number(d.step),'low')
+})
 stage.addEventListener('touchstart',e=>{
-  if(e.touches.length!==1||flight||isOpen())return
+  if(e.touches.length!==1||isOpen())return
+  if(flight){
+    if(!sections[current].classList.contains('live'))return
+    flight=bridge=null
+    pos=current
+    dirty=true
+  }
   drag={x:e.touches[0].clientX,y:e.touches[0].clientY,offset:0}
 },{passive:true})
 stage.addEventListener('touchmove',e=>{
   if(!drag||e.touches.length!==1)return
   const dy=drag.y-e.touches[0].clientY,dx=drag.x-e.touches[0].clientX
   drag.offset=Math.abs(dy)>Math.abs(dx)?dy:dx
-  if(Math.abs(drag.offset)<7||reduces.matches)return
+  if(Math.abs(drag.offset)<7)return
+  const direction=Math.sign(drag.offset)
+  if(drag.direction!==direction){
+    drag.direction=direction
+    prepare(current+direction)
+  }
+  if(reduces.matches)return
   pos=clamp(current+Math.max(-.95,Math.min(.95,drag.offset/(innerHeight*.63))),stops.length-1)
   dirty=true
 },{passive:true})
@@ -371,11 +419,11 @@ function release(cancel){
 }
 stage.addEventListener('touchend',()=>release(false))
 stage.addEventListener('touchcancel',()=>release(true))
-window.addEventListener('resize',()=>{universe.resize();dirty=true})
+window.addEventListener('resize',()=>{universe.resize();prepare(current);dirty=true})
 reduces.addEventListener('change',()=>dirty=true)
 restore()
 if(current===0){
   stage.classList.add('intro')
-  setTimeout(()=>stage.classList.remove('intro'),1200)
+  setTimeout(()=>stage.classList.remove('intro'),500)
 }
 requestAnimationFrame(paint)

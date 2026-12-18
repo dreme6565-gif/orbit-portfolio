@@ -15,6 +15,7 @@ svg,img{display:block}
 #stage,#space,#sky,#scenes,.scene,#stage:before{position:absolute;inset:0}
 #stage{isolation:isolate;overflow:hidden;touch-action:pinch-zoom;background:#02040a}
 #sky{inset:-6% -23% -6% -3%;background:url(./assets/space/sky.webp) center center/cover no-repeat;z-index:-4;will-change:transform}
+@media(max-width:760px){#sky{background-image:url(./assets/space/sky-small.webp)}}
 #stage:before{content:"";z-index:-3;background:radial-gradient(ellipse at 75% 51%,rgba(var(--color),.17),transparent 58%),linear-gradient(90deg,rgba(5,9,21,.58),rgba(4,9,24,.12) 63%),linear-gradient(#01030a40,transparent 23%,transparent 80%,#01030a88)}
 #space{width:100%;height:100%;z-index:-2;pointer-events:none}
 header,.controls{position:absolute;left:var(--edge);right:var(--edge);display:flex;align-items:center;justify-content:space-between;z-index:3}
@@ -112,7 +113,7 @@ dialog::backdrop{background:#010309af;backdrop-filter:blur(9px);-webkit-backdrop
 .filters [aria-pressed=true],.switch [aria-pressed=true]{background:#fafbff;color:#030611;border-color:white}
 .cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px 16px}
 .card{flex-direction:column;align-items:start;gap:9px;text-align:left}
-.card img{width:100%;border-radius:10px;aspect-ratio:1.6;object-fit:cover}
+.card img{width:100%;height:auto;border-radius:10px;aspect-ratio:1.6;object-fit:cover}
 .card span{font-size:15px;line-height:1.35}
 .card small{color:#9ba9c7;font-size:12px;margin-top:-5px}
 #viewer{margin:0;max-width:none;max-height:none;width:100%;height:100%;background:#050812;border:none;border-radius:0;overflow:hidden}
@@ -290,10 +291,10 @@ dialog::backdrop{background:#010309af;backdrop-filter:blur(9px);-webkit-backdrop
   #route button span{display:none}
 }
 @media(prefers-reduced-motion:no-preference){
-  .intro .home .copy>*{animation:arrival .9s var(--ease) backwards}
-  .intro .home h1{animation-delay:.08s}
-  .intro .home .actions{animation-delay:.16s}
-  @keyframes arrival{from{opacity:0;transform:translateY(17px);filter:blur(4px)}}
+  .intro .home .copy>*{animation:arrival .36s var(--ease) backwards}
+  .intro .home h1{animation-delay:.025s}
+  .intro .home .actions{animation-delay:.05s}
+  @keyframes arrival{from{opacity:.74;transform:translateY(7px)}}
 }
 @media(prefers-reduced-motion:reduce){
   *,*::before,*::after{animation:none!important;transition:none!important}

@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#03050c">
+  <meta name="robots" content="noindex,nofollow">
+  <title>Сергей Слободчиков — дизайн и разработка сайтов</title>
+  <meta name="description" content="Портфолио Сергея Слободчикова. Выберите сферу бизнеса и посмотрите сайты для косметологов, ресторанов, клиник, салонов и мебельных мастерских.">
+  <link rel="icon" href="./icon.svg">
+  <link rel="stylesheet" href="./style.css">
+</head>
+<body>
+  <svg class="defs" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+    <symbol id="arrow" viewBox="0 0 24 24"><path d="M3 12h17m-7-7 7 7-7 7"/></symbol>
+    <symbol id="exit" viewBox="0 0 24 24"><path d="M5 19 19 5M6 5h13v13"/></symbol>
+    <symbol id="cross" viewBox="0 0 24 24"><path d="m5 5 14 14m0-14L5 19"/></symbol>
+    <symbol id="down" viewBox="0 0 24 24"><path d="m5 9 7 7 7-7"/></symbol>
+    <symbol id="shine" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M12 0C11 10 10 11 0 12c10 1 11 2 12 12 1-10 2-11 12-12C14 11 13 10 12 0Z"/></symbol>
+    <symbol id="grid" viewBox="0 0 24 24"><path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z"/></symbol>
+    <symbol id="desktop" viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M12 17v4m-5 0h10"/></symbol>
+    <symbol id="phone" viewBox="0 0 24 24"><rect x="6" y="2" width="12" height="20" rx="2.5"/><path d="M11 19h2"/></symbol>
+  </svg>
+  <main id="stage">
+    <div id="sky" aria-hidden="true"></div>
+    <canvas id="space" aria-hidden="true"></canvas>
+    <header>
+      <button class="logo" data-go="home" aria-label="Сергей Слободчиков, в начало">
+        <svg viewBox="0 0 71 42" aria-hidden="true"><g transform="translate(6 7) skewX(-14)" fill="currentColor"><path id="letter" d="M30 0H11C2 0 0 13 8 16l11 4q2 1 0 3H3L0 30h18c10 0 13-13 4-16l-11-4q-2-2 1-3h15Z"/><use href="#letter" x="26"/></g><path fill="#a5d6ff" d="m62 0 1.6 7.4L71 9l-7.4 1.6L62 18l-1.6-7.4L53 9l7.4-1.6Z"/></svg>
+      </button>
+      <nav aria-label="Разделы">
+        <button data-go="home">Главная</button>
+        <button data-action="catalog">Работы</button>
+        <button data-go="about">Обо мне</button>
+      </nav>
+      <div class="tools">
+        <button id="sound" class="sound" aria-label="Включить звук" title="Включить звук" aria-pressed="false"><i></i><i></i><i></i><i></i><i></i></button>
+        <button data-go="contact" class="pill glass contact">Связаться<svg class="icon"><use href="#exit"/></svg></button>
+        <button class="menu circle" data-action="menu" aria-label="Открыть меню"><span></span></button>
+      </div>
+    </header>
+    <div id="scenes"></div>
+    <div class="controls">
+      <button id="hint" data-step="1"><span class="mouse"></span><span id="hintText">Листайте вниз</span></button>
+      <div id="route" aria-label="Карта полёта" role="navigation"></div>
+      <div class="arrows">
+        <button class="circle" data-step="-1" aria-label="Назад"><svg class="icon back"><use href="#arrow"/></svg></button>
+        <button class="circle" data-step="1" aria-label="Дальше"><svg class="icon"><use href="#arrow"/></svg></button>
+      </div>
+    </div>
+    <div id="announcement" class="sr" aria-live="polite"></div>
+    <noscript>Для интерактивного портфолио включите JavaScript. <a href="https://dreme6565-gif.github.io/Demo/kunak-primer/">Посмотреть пример сайта ресторана</a></noscript>
+  </main>
+
+  <dialog id="panel" aria-labelledby="panelTitle">
+    <div class="panel-top"><h2 id="panelTitle"></h2><button class="circle" data-action="close" aria-label="Закрыть"><svg class="icon"><use href="#cross"/></svg></button></div>
+    <div id="panelBody"></div>
+  </dialog>
+  <dialog id="viewer" aria-labelledby="viewerTitle">
+    <div class="viewer-top">
+      <strong id="viewerTitle"></strong>
+      <div class="switch">
+        <button data-device="desktop" aria-label="Версия для компьютера" title="Версия для компьютера"><svg class="icon"><use href="#desktop"/></svg></button>
+        <button data-device="mobile" aria-label="Версия для телефона" title="Версия для телефона"><svg class="icon"><use href="#phone"/></svg></button>
+      </div>
+      <div class="tools"><a id="external" target="_blank" rel="noopener noreferrer" aria-label="Открыть в новой вкладке"><span>На сайт</span><svg class="icon"><use href="#exit"/></svg></a>
+      <button class="circle" data-action="close" aria-label="Закрыть проект"><svg class="icon"><use href="#cross"/></svg></button></div>
+    </div>
+    <div class="frame"><div id="screen"><img id="loading" alt=""><div id="embed"></div>
+      <div id="loadStatus" role="status">Загружаю сайт…</div>
+    </div></div>
+  </dialog>
+  <script src="./app.js" type="module"></script>
+</body>
+</html>
