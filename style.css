@@ -79,20 +79,11 @@ h1 span{display:block}
 .about .copy,.contact-scene .copy{width:44vw}
 .contact-scene .copy small{color:#acb3c5;font-size:13px;display:block;margin-top:18px;max-width:28em}
 .controls{bottom:max(calc(env(safe-area-inset-bottom) + 15px),4.4vh)}
-.arrows{gap:11px}
+.arrows{gap:11px;margin-inline-start:auto}
 #hint{gap:14px;font-size:clamp(13px,1vw,18px);color:#c3cbda;height:44px;letter-spacing:.01em}
 .mouse{width:19px;height:29px;border:1.4px solid currentColor;border-radius:12px;display:block}
 .mouse:before{content:'';display:block;margin:6px auto;width:2px;height:6px;border-radius:5px;background:#fff;animation:wheel 2.5s ease infinite}
 @keyframes wheel{0%,100%{opacity:0;transform:translateY(0)}30%{opacity:1}72%{opacity:0;transform:translateY(7px)}}
-#route{position:absolute;left:50%;transform:translateX(-50%);display:flex;align-items:center}
-#route:before{content:'';position:absolute;left:5%;right:5%;height:1px;background:linear-gradient(90deg,#adcfff60,rgba(214,228,255,.16));top:50%;pointer-events:none}
-#route button{position:relative;width:clamp(30px,2.65vw,55px);height:44px}
-#route button:before,#route button:after{content:'';display:block;border-radius:50%;transition:all .35s}
-#route button:before{background:#737e96;width:5px;height:5px;box-shadow:0 0 0 4px #070d18}
-#route button:after{position:absolute;width:18px;height:18px;transform:scale(.4);border:1px solid #a6d1ff80;opacity:0}
-#route [aria-current]:before{box-shadow:0 0 10px 3px var(--accent);background:white;transform:scale(1.35)}
-#route [aria-current]:after{transform:scale(1);opacity:1}
-#route button span{position:absolute;bottom:calc(100% + 6px);color:white;opacity:0;transform:translateY(6px);transition:all .35s;white-space:nowrap;background:#080e1bf0;border:1px solid #ffffff27;padding:6px 12px;border-radius:10px;font-size:13px;pointer-events:none}
 dialog{color:inherit;background:#090e1bed;backdrop-filter:blur(26px);-webkit-backdrop-filter:blur(26px);border:1px solid #d5e5ff29;box-shadow:0 40px 130px #0009;border-radius:26px;padding:0;overscroll-behavior:contain}
 dialog::backdrop{background:#010309af;backdrop-filter:blur(9px);-webkit-backdrop-filter:blur(9px)}
 #panel{width:min(490px,92vw);max-height:86dvh;overflow:auto;padding:28px;scrollbar-width:thin}
@@ -141,8 +132,6 @@ dialog::backdrop{background:#010309af;backdrop-filter:blur(9px);-webkit-backdrop
   .contact:hover .icon,.primary:hover .diagonal,#external:hover .icon{transform:translate(2px,-2px)}
   nav button:hover,.text-action:hover,#hint:hover{color:white}
   .sound:hover,.logo:hover,.list-item:hover{color:#bedbff}
-  #route button:hover span,#route button:focus-visible span{opacity:1;transform:none}
-  #route button:hover:before{transform:scale(1.6);background:white}
   .list-item:hover{padding-left:9px}
   .card:hover,.preview:hover b{transform:translateY(-4px)}
   .preview:hover img{transform:rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg)) scale(1.026)}
@@ -209,11 +198,6 @@ dialog::backdrop{background:#010309af;backdrop-filter:blur(9px);-webkit-backdrop
   .arrows .circle{width:40px}
   .circle .icon{width:19px}
   #hint{display:none}
-  #route{position:relative;transform:none;left:0;margin-left:-6px}
-  #route button{width:min(6.32vw,36px)}
-  #route button:before{width:4px;height:4px}
-  #route button:after{width:15px;height:15px}
-  #route button span{display:none}
   #sky{background-position:66% 50%}
 }
 @media(max-width:760px) and (max-aspect-ratio:103/100) and (max-height:720px){
@@ -244,7 +228,6 @@ dialog::backdrop{background:#010309af;backdrop-filter:blur(9px);-webkit-backdrop
   .actions .icon{width:15px}
   .copy p{font-size:13px;line-height:1.43;margin-top:10px}
   .work .copy{width:43vw}
-  #route button{width:25px}
   #hint{font-size:11px}
   .contact-scene .copy small{font-size:11px;margin-top:10px}
 }
@@ -270,8 +253,6 @@ dialog::backdrop{background:#010309af;backdrop-filter:blur(9px);-webkit-backdrop
   .home .pill,.about .pill,.contact-scene .pill{padding:0 10px;font-size:11px;gap:6px}
   .home .actions{gap:7px}
   #hint{font-size:0;gap:0}
-  .controls #route{left:46%}
-  #route button{width:22px}
 }
 @media(max-width:359px){
   .pill:not(.contact),.work .pill{padding:0 11px;font-size:12px;gap:5px}
@@ -280,7 +261,6 @@ dialog::backdrop{background:#010309af;backdrop-filter:blur(9px);-webkit-backdrop
   .home .field{max-width:48%}
   .eyebrow{letter-spacing:.09em}
   .about .copy p,.contact-scene .copy p{font-size:13px}
-  #route button{width:6.1vw}
 }
 @media(min-aspect-ratio:103/100) and (max-height:360px){
   .work .copy p,.contact-scene .copy p{display:none}
@@ -288,7 +268,6 @@ dialog::backdrop{background:#010309af;backdrop-filter:blur(9px);-webkit-backdrop
   .scene .eyebrow{margin-bottom:6px}
   .about .actions,.contact-scene .actions{margin-top:10px}
   .scene .actions .text-action{font-size:11px}
-  #route button span{display:none}
 }
 @media(prefers-reduced-motion:no-preference){
   .intro .home .copy>*{animation:arrival .36s var(--ease) backwards}

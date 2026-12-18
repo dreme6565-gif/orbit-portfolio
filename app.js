@@ -10,7 +10,7 @@ const ease=x=>x*x*(3-2*x)
 const fields=['Все сферы',...new Set(projects.map(p=>p.field))]
 const subset=n=>projects.filter(p=>!n||p.field===fields[n])
 const reduces=matchMedia('(prefers-reduced-motion: reduce)')
-const modal=$('#panel'),viewer=$('#viewer'),scenes=$('#scenes'),route=$('#route')
+const modal=$('#panel'),viewer=$('#viewer'),scenes=$('#scenes')
 const home={kind:'home',name:'Главная',slug:'home',world:'ice'}
 const about={kind:'about',name:'Обо мне',slug:'about',world:'moon'}
 const end={kind:'contact',name:'Связаться',slug:'contact',world:'sea'}
@@ -24,7 +24,7 @@ const label=text=>'<div class="eyebrow">'+icon('shine')+text+'</div>'
 const nextButton=text=>'<button class="pill primary" data-step="1">'+text+icon('arrow')+'</button>'
 const copy=(body,buttons)=>'<div class="copy">'+body+'<div class="actions">'+buttons+'</div></div>'
 
-function section(item,index){
+function section(item){
   const node=document.createElement('section')
   node.className='scene '+(item.kind==='contact'?'contact-scene':item.kind)
   node.setAttribute('aria-label',item.name)
@@ -37,7 +37,7 @@ function section(item,index){
     node.querySelector('.copy').insertAdjacentHTML('beforeend','<small>'+contact.note+'</small>')
   }else{
     const size=item.name.length>20?'xlong':item.name.length>12?'long':''
-    node.innerHTML=copy(label(pad(index)+' / '+pad(stops.length-3)+' &nbsp;·&nbsp; '+item.field+' &nbsp;·&nbsp; Демо')+'<h2 class="'+size+'">'+item.name+'</h2><p>'+item.copy+'</p>',
+    node.innerHTML=copy(label(item.field+' &nbsp;·&nbsp; Демо')+'<h2 class="'+size+'">'+item.name+'</h2><p>'+item.copy+'</p>',
       '<button class="pill primary" data-action="view">Смотреть сайт'+icon('exit','diagonal')+'</button><button class="text-action" data-action="fields">'+(group?fields[group]:'Сменить сферу')+icon('down')+'</button>')+
       '<button class="preview" data-action="view" aria-label="Открыть демо «'+item.name+'»"><img decoding="async" width="1440" height="900" alt="Демонстрационный сайт — '+item.name+'" draggable="false"><b>'+icon('exit')+'</b></button>'
   }
@@ -49,7 +49,6 @@ function build(n){
   stops=[home,...subset(n).map(p=>({...p,kind:'work'})),about,end]
   sections=stops.map(section)
   scenes.replaceChildren(...sections)
-  route.innerHTML=stops.map((s,i)=>'<button data-index="'+i+'" aria-label="'+s.name+'"><span>'+s.name+'</span></button>').join('')
   dirty=true
 }
 // Start the destination download at the beginning of a gesture, before the flight.
@@ -70,10 +69,6 @@ function active(index){
     const yes=el.dataset.go===kind||(el.dataset.action==='catalog'&&kind==='work')
     if(yes)el.setAttribute('aria-current','page')
     else el.removeAttribute('aria-current')
-  }
-  for(const [i,dot] of [...route.children].entries()){
-    if(i===index)dot.setAttribute('aria-current','step')
-    else dot.removeAttribute('aria-current')
   }
   $('.arrows [data-step="-1"]').disabled=index===0
   $('.arrows [data-step="1"]').disabled=index===stops.length-1
@@ -348,7 +343,6 @@ document.addEventListener('click',e=>{
   if(d.filter!==undefined)return catalog(+d.filter)
   if(d.pick)return go(+d.pick,panelFilter)
   if(d.go)return go(stops.findIndex(s=>s.kind===d.go))
-  if(d.index!==undefined)return go(+d.index)
   if(button.id==='hint'&&current===stops.length-1)return go(0)
   if(d.step)step(+d.step)
 })
@@ -382,10 +376,9 @@ window.addEventListener('pointermove',e=>{
 const stage=$('#stage')
 stage.addEventListener('pointerover',e=>{
   if(e.pointerType!=='mouse'||isOpen()||flight||navigator.connection?.saveData)return
-  const action=e.target.closest('button[data-step],button[data-index]')
+  const action=e.target.closest('button[data-step]')
   if(!action||action.contains(e.relatedTarget))return
-  const d=action.dataset
-  prepare(d.index!==undefined?+d.index:current+Number(d.step),'low')
+  prepare(current+Number(action.dataset.step),'low')
 })
 stage.addEventListener('touchstart',e=>{
   if(e.touches.length!==1||isOpen())return
